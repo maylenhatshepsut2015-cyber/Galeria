@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería de Animales Fantásticos - Nexus Bestiary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Audiowide&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-blue: #00d9ff;
+            --neon-purple: #b300ff;
+            --neon-pink: #ff006e;
+            --neon-cyan: #00f5ff;
+            --dark-bg: #0a0e27;
+            --darker-bg: #050812;
+            --card-bg: rgba(15, 23, 50, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: #a8a8b8;
+            --border-glow: #00d9ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #1a0f35 50%, var(--dark-bg) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Fondo animado con efecto de plasma */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 217, 255, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(179, 0, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+            animation: plasmaPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes plasmaPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        body > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* HEADER */
+        header {
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.2), inset 0 0 30px rgba(0, 217, 255, 0.05);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(0, 217, 255, 0.1), 
+                transparent);
+            animation: shimmer 3s infinite;
+            z-index: 1;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        h1 {
+            font-family: 'Audiowide', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+            animation: titleGlow 2s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+                filter: brightness(1);
+            }
+            50% { 
+                text-shadow: 0 0 40px rgba(0, 217, 255, 0.8), 0 0 60px rgba(179, 0, 255, 0.6);
+                filter: brightness(1.2);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeInUp 1.5s ease-out;
+        }
+
+        /* FILTROS */
+        .filters-container {
+            padding: 3rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .filter-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 1.8rem;
+            border: 2px solid var(--neon-blue);
+            background: rgba(0, 217, 255, 0.1);
+            color: var(--neon-blue);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.5), transparent);
+            transition: left 0.5s;
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: rgba(0, 217, 255, 0.3);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.6), inset 0 0 20px rgba(0, 217, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .filter-btn.active {
+            background: rgba(0, 217, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.8), inset 0 0 20px rgba(0, 217, 255, 0.4);
+        }
+
+        /* GALERÍA */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            animation: cardEnter 0.8s ease-out both;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+            animation: borderGlow 2s infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { 
+                filter: blur(10px);
+                opacity: 0.8;
+            }
+            50% { 
+                filter: blur(20px);
+                opacity: 1;
+            }
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(179, 0, 255, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .card-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(0, 217, 255, 0.2) 0%, transparent 70%);
+            animation: imagePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes imagePulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.1);
+            filter: brightness(1.3);
+        }
+
+        .card-content {
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-category {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            width: fit-content;
+            letter-spacing: 0.5px;
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .card-button {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+
+        .card-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .card-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.8), 0 10px 25px rgba(0, 217, 255, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .card:hover {
+            background: rgba(15, 23, 50, 0.9);
+            border-color: var(--neon-blue);
+            transform: translateY(-15px);
+            box-shadow: 0 20px 60px rgba(0, 217, 255, 0.4);
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 18, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            animation: fadeInBackdrop 0.4s ease-out;
+        }
+
+        @keyframes fadeInBackdrop {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 0 60px rgba(0, 217, 255, 0.5), inset 0 0 30px rgba(0, 217, 255, 0.1);
+            animation: modalEnter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.7) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 217, 255, 0.2);
+            border: 2px solid var(--neon-blue);
+            border-radius: 50%;
+            color: var(--neon-cyan);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .modal-close:hover {
+            background: var(--neon-blue);
+            color: #000;
+            transform: rotate(90deg);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.8);
+        }
+
+        .modal-image {
+            font-size: 8rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(179, 0, 255, 0.1));
+            border-radius: 20px;
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            animation: modalImagePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes modalImagePulse {
+            0%, 100% { 
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% { 
+                transform: scale(1.05);
+                filter: brightness(1.2);
+            }
+        }
+
+        .modal-title {
+            font-family: 'Audiowide', sans-serif;
+            font-size: 2.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-category {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            border-left: 3px solid var(--neon-purple);
+            padding-left: 1.5rem;
+        }
+
+        .modal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 217, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .detail-item {
+            border-left: 2px solid var(--neon-pink);
+            padding-left: 1rem;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--neon-pink);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.3rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .modal-close-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-close-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(179, 0, 255, 0.6);
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 2rem 1rem;
+            }
+
+            .filter-buttons {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            .modal-content {
+                padding: 2rem;
+                width: 95%;
+            }
+
+            .modal-title {
+                font-size: 2rem;
+            }
+
+            .modal-details {
+                grid-template-columns: 1fr;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            header {
+                padding: 2rem 1rem;
+            }
+
+            .filters-container {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* Animación de entrada general */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Ocultar tarjetas filtradas */
+        .card.hidden {
+            display: none;
+        }
+
+        /* Sin resultados */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1>✦ NEXUS BESTIARY ✦</h1>
+        <p class="subtitle">Una colección digital de criaturas legendarias del multiverso</p>
+    </header>
+
+    <!-- FILTROS -->
+    <div class="filters-container">
+        <span class="filter-label">Categoría:</span>
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="todos">Todos</button>
+            <button class="filter-btn" data-filter="dragones">Dragones</button>
+            <button class="filter-btn" data-filter="magicos">Criaturas Mágicas</button>
+            <button class="filter-btn" data-filter="acuaticos">Seres Acuáticos</button>
+            <button class="filter-btn" data-filter="voladores">Voladores</button>
+        </div>
+    </div>
+
+    <!-- GALERÍA -->
+    <div class="gallery" id="gallery">
+        <!-- Las tarjetas se generarán con JavaScript -->
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-image" id="modalImage"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <span class="modal-category" id="modalCategory"></span>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="modal-details" id="modalDetails"></div>
+            <button class="modal-close-btn" id="modalCloseBtn">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // DATOS DE ANIMALES FANTÁSTICOS
+        const animals = [
+            {
+                id: 1,
+                name: "Dragón de Fuego",
+                image: "img Dragon de fuego.png",
+                category: "dragones",
+                description: "Una bestia antigua con escamas de fuego que brilla en la oscuridad. Puede respirar llamas que consumen todo a su paso.",
+                fullDescription: "El Dragón de Fuego es una criatura legendaria que habita en las cumbres más altas. Sus ojos brillan como brasas ardientes y su cuerpo emana un calor abrasador. Se dice que guardián del conocimiento perdido de las épocas antiguas.",
+                power: "Respiración de Fuego",
+                rarity: "Legendaria",
+                habitat: "Volcanes y Montañas"
+            },
+            {
+                id: 2,
+                name: "Fénix Dorado",
+                image: "🔥",
+                category: "magicos",
+                description: "Un ave mítica que renace de sus propias cenizas. Símbolo de inmortalidad y renacimiento eterno.",
+                fullDescription: "El Fénix Dorado es una de las criaturas más raras y poderosas del multiverso. Su plumaje brilla con el oro del atardecer y cada vez que muere, renace con más fuerza de la que tenía antes.",
+                power: "Renacimiento Eterno",
+                rarity: "Mítica",
+                habitat: "Picos Celestiales"
+            },
+            {
+                id: 3,
+                name: "Unicornio Lunar",
+                image: "🦄",
+                category: "magicos",
+                description: "Un equino encantado cuyo cuerno brilla con la luz de la luna. Posee poderes de sanación y magia lunar.",
+                fullDescription: "El Unicornio Lunar es una criatura delicada pero poderosa que solo aparece durante las noches de luna llena. Su cuerno puede sanar heridas mortales y su presencia trae paz a los lugares oscuros.",
+                power: "Magia Lunar y Sanación",
+                rarity: "Rara",
+                habitat: "Bosques Encantados"
+            },
+            {
+                id: 4,
+                name: "Kraken Oscuro",
+                image: "🐙",
+                category: "acuaticos",
+                description: "Una bestia de las profundidades con tentáculos que pueden destruir civilizaciones enteras. Legendaria en todas las leyendas marítimas.",
+                fullDescription: "El Kraken Oscuro es la criatura más temida de los océanos. Sus tentáculos gigantes pueden envolver islas completas y su inteligencia rivaliza con la de los dioses antiguos.",
+                power: "Dominio de los Océanos",
+                rarity: "Legendaria",
+                habitat: "Abismos Marinos"
+            },
+            {
+                id: 5,
+                name: "Pegaso Celestial",
+                image: "🐴",
+                category: "voladores",
+                description: "Un caballo alado con alas de plata que vuela entre las nubes. Mensajero de los dioses y símbolo de libertad.",
+                fullDescription: "El Pegaso Celestial es una criatura noble que vuela con elegancia incomparable. Su velocidad es insuperable y puede llevar mensajes entre los mundos mortales y divinos.",
+                power: "Vuelo Supersónico",
+                rarity: "Rara",
+                habitat: "Cielos Infinitos"
+            },
+            {
+                id: 6,
+                name: "Lobo de Sombra",
+                image: "🐺",
+                category: "magicos",
+                description: "Una bestia de magia oscura que surge de las sombras. Guardián del equilibrio entre luz y oscuridad.",
+                fullDescription: "El Lobo de Sombra es una criatura misteriosa que existe entre el plano material y el espiritual. Puede desvanecerse en las sombras y aparecer en cualquier lugar donde exista la oscuridad.",
+                power: "Dominio de Sombras",
+                rarity: "Legendaria",
+                habitat: "Tierras Olvidadas"
+            }
+        ];
+
+        // ELEMENTOS DEL DOM
+        const gallery = document.getElementById('gallery');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('modal');
+        const modalClose = document.getElementById('modalClose');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        // FUNCIÓN: Renderizar tarjetas
+        function renderCards(animalsToRender = animals) {
+            gallery.innerHTML = '';
+
+            if (animalsToRender.length === 0) {
+                gallery.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">✧</div>
+                        <p>No hay animales fantásticos en esta categoría</p>
+                    </div>
+                `;
+                return;
+            }
+
+            animalsToRender.forEach((animal, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <div class="card-image">${animal.emoji}</div>
+                    <div class="card-content">
+                        <h3 class="card-title">${animal.name}</h3>
+                        <span class="card-category">${animal.category}</span>
+                        <p class="card-description">${animal.description}</p>
+                        <button class="card-button" data-id="${animal.id}">Ver Más</button>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openModal(animal));
+                gallery.appendChild(card);
+            });
+
+            // Agregar eventos a botones después de renderizar
+            document.querySelectorAll('.card-button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.dataset.id);
+                    const animal = animals.find(a => a.id === id);
+                    openModal(animal);
+                });
+            });
+        }
+
+        // FUNCIÓN: Abrir modal
+        function openModal(animal) {
+            document.getElementById('modalImage').textContent = animal.emoji;
+            document.getElementById('modalTitle').textContent = animal.name;
+            document.getElementById('modalCategory').textContent = animal.category;
+            document.getElementById('modalDescription').textContent = animal.fullDescription;
+
+            const detailsHTML = `
+                <div class="detail-item">
+                    <div class="detail-label">Poder</div>
+                    <div class="detail-value">${animal.power}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Rareza</div>
+                    <div class="detail-value">${animal.rarity}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Hábitat</div>
+                    <div class="detail-value">${animal.habitat}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">ID Catálogo</div>
+                    <div class="detail-value">#${String(animal.id).padStart(3, '0')}</div>
+                </div>
+            `;
+            document.getElementById('modalDetails').innerHTML = detailsHTML;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // FUNCIÓN: Cerrar modal
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // FUNCIÓN: Filtrar tarjetas
+        function filterCards(category) {
+            let filtered = animals;
+
+            if (category !== 'todos') {
+                filtered = animals.filter(animal => animal.category === category);
+            }
+
+            renderCards(filtered);
+        }
+
+        // EVENT LISTENERS: Filtros
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const category = btn.dataset.filter;
+                filterCards(category);
+            });
+        });
+
+        // EVENT LISTENERS: Modal
+        modalClose.addEventListener('click', closeModal);
+        modalCloseBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Cerrar modal con tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // RENDERIZAR INICIAL
+        renderCards();
+
+        // ANIMACIÓN DE CARGA
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
